@@ -32,10 +32,7 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Middlewar
   {
     name: 'strapi::cors',
     config: {
-      origin: env.array('FRONTEND_URLS', [
-        'http://localhost:5173',
-        'http://127.0.0.1:5173',
-      ]),
+      origin: ['https://car-sale-react-frontend.vercel.app', 'http://localhost:5173'],
       methods: ['GET', 'POST', 'PUT', 'DELETE', 'OPTIONS'],
       headers: ['Content-Type', 'Authorization'],
       keepHeaderOnError: true,
