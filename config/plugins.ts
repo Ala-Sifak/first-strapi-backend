@@ -33,6 +33,28 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
     console.log('[cloudinary] All environment variables are set.');
   }
 
+  const upload = missing.length === 0
+    ? {
+        config: {
+          provider: 'cloudinary',
+          providerOptions: {
+            cloud_name: env('CLOUDINARY_NAME'),
+            api_key: env('CLOUDINARY_KEY'),
+            api_secret: env('CLOUDINARY_SECRET'),
+          },
+          actionOptions: {
+            upload: {},
+            uploadStream: {},
+            delete: {},
+          },
+          security: {
+            allowedTypes: allowedMediaTypes,
+            deniedTypes,
+          },
+        },
+      }
+    : undefined;
+
   return {
     'users-permissions': {
       config: {
@@ -42,25 +64,7 @@ const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin =>
         },
       },
     },
-    upload: {
-      config: {
-        provider: 'cloudinary',
-        providerOptions: {
-          cloud_name: env('CLOUDINARY_NAME'),
-          api_key: env('CLOUDINARY_KEY'),
-          api_secret: env('CLOUDINARY_SECRET'),
-        },
-        actionOptions: {
-          upload: {},
-          uploadStream: {},
-          delete: {},
-        },
-        security: {
-          allowedTypes: allowedMediaTypes,
-          deniedTypes,
-        },
-      },
-    },
+    ...(upload ? { upload } : {}),
     email: {
       config: {
         provider: 'nodemailer',
