@@ -23,52 +23,63 @@ const deniedTypes = [
   'application/x-mach-binary',
 ];
 
-const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => ({
-  'users-permissions': {
-    config: {
-      jwtManagement: 'refresh',
-      sessions: {
-        httpOnly: true,
-      },
-    },
-  },
-  upload: {
-    config: {
-      provider: 'cloudinary',
-      providerOptions: {
-        cloud_name: env('CLOUDINARY_NAME'),
-        api_key: env('CLOUDINARY_KEY'),
-        api_secret: env('CLOUDINARY_SECRET'),
-      },
-      actionOptions: {
-        upload: {},
-        uploadStream: {},
-        delete: {},
-      },
-      security: {
-        allowedTypes: allowedMediaTypes,
-        deniedTypes,
-      },
-    },
-  },
-  email: {
-    config: {
-      provider: 'nodemailer',
-      providerOptions: {
-        host: env('SMTP_HOST', 'smtp.gmail.com'),
-        port: env.int('SMTP_PORT', 587),
-        secure: env.bool('SMTP_SECURE', false),
-        auth: {
-          user: env('SMTP_USERNAME', ''),
-          pass: env('SMTP_PASSWORD', ''),
+const config = ({ env }: Core.Config.Shared.ConfigParams): Core.Config.Plugin => {
+  const required = ['CLOUDINARY_NAME', 'CLOUDINARY_KEY', 'CLOUDINARY_SECRET'];
+  const missing = required.filter((key) => !env(key));
+
+  if (missing.length > 0) {
+    console.error('[cloudinary] Missing environment variables:', missing.join(', '));
+  } else {
+    console.log('[cloudinary] All environment variables are set.');
+  }
+
+  return {
+    'users-permissions': {
+      config: {
+        jwtManagement: 'refresh',
+        sessions: {
+          httpOnly: true,
         },
       },
-      settings: {
-        defaultFrom: env('SMTP_FROM', 'noreply@example.com'),
-        defaultReplyTo: env('SMTP_REPLY_TO', 'noreply@example.com'),
+    },
+    upload: {
+      config: {
+        provider: 'cloudinary',
+        providerOptions: {
+          cloud_name: env('CLOUDINARY_NAME'),
+          api_key: env('CLOUDINARY_KEY'),
+          api_secret: env('CLOUDINARY_SECRET'),
+        },
+        actionOptions: {
+          upload: {},
+          uploadStream: {},
+          delete: {},
+        },
+        security: {
+          allowedTypes: allowedMediaTypes,
+          deniedTypes,
+        },
       },
     },
-  },
-});
+    email: {
+      config: {
+        provider: 'nodemailer',
+        providerOptions: {
+          host: env('SMTP_HOST', 'smtp.gmail.com'),
+          port: env.int('SMTP_PORT', 587),
+          secure: env.bool('SMTP_SECURE', false),
+          auth: {
+            user: env('SMTP_USERNAME', ''),
+            pass: env('SMTP_PASSWORD', ''),
+          },
+        },
+        settings: {
+          defaultFrom: env('SMTP_FROM', 'noreply@example.com'),
+          defaultReplyTo: env('SMTP_REPLY_TO', 'noreply@example.com'),
+        },
+      },
+    },
+  };
+};
 
 export default config;
